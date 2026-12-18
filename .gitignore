@@ -1,0 +1,32 @@
+# Personal wallpapers stay on your machine: images in backgrounds/ (such as
+# the original XP "Bliss" photo, which is Microsoft's copyright) are never
+# committed. The freely licensed wallpapers live in resources/wallpapers/.
+/backgrounds/*
+!/backgrounds/README.md
+
+# Fonts: Tahoma and Trebuchet MS are downloaded by install.sh. Trebuchet MS
+# may not be redistributed, so never commit font files or font installers.
+*.ttf
+*.otf
+*.ttc
+*.TTF
+*.exe
+
+# Editors and operating systems
+*.swp
+*.swo
+*~
+.*.kate-swp
+\#*\#
+.\#*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Scratch files
+*.bak
+*.orig
+*.tmp
+*.log
+/tmp/

@@ -1,0 +1,28 @@
+# Luna XP for Omarchy: what it needs.
+# Not a pip file: one requirement per line, "kind: name  # note".
+# install.sh checks all of these and needs no root.
+
+# --- Platform -----------------------------------------------------------
+omarchy: >= 4.6            # Quickshell omarchy-shell with full-bar plugins, Lua Hyprland config
+hyprland: >= 0.57          # Lua config (hl.config, hl.bind)
+quickshell: >= 0.3         # ships with Omarchy
+omarchy-hyprland-titlebars # ships with Omarchy; draws the XP titlebars on floating windows
+
+# --- Command-line tools (Arch packages) ---------------------------------
+pacman: jq                 # reads and edits shell.json
+pacman: curl               # downloads the fonts
+pacman: libarchive         # bsdtar, unpacks Trebuchet MS from Microsoft's installer
+pacman: fontconfig         # fc-list / fc-cache
+pacman: coreutils          # sha256sum
+
+# --- Fonts (downloaded by install.sh into ~/.local/share/fonts/luna-xp) --
+font: Tahoma               # Wine's metric-compatible Tahoma, LGPL-2.1 (AUR: ttf-tahoma)
+font: Trebuchet MS         # Microsoft core fonts for the web (AUR: ttf-ms-fonts)
+
+# --- Optional -------------------------------------------------------------
+pacman: zenity             # makes the Run box's Browse... button work
+pacman: system-config-printer  # "Printers and Faxes" opens it; otherwise the CUPS web page
+
+# --- Only for rebuilding the icons (tools/build-assets.sh) ---------------
+pacman: librsvg            # rsvg-convert
+pacman: imagemagick        # magick

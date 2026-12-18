@@ -1,0 +1,17 @@
+#!/bin/bash
+# Luna XP theme-set hook (installed by Omarchy-Windows-XP-theme's install.sh).
+# Omarchy runs it after every theme change:
+# choosing Luna XP turns its taskbar and floating windows on, choosing any
+# other theme puts back what was there before.
+
+helper="$HOME/.local/bin/omarchy-luna-xp"
+
+# The theme was uninstalled: stop acting and clean up after it.
+if [[ ! -x $helper ]]; then
+  rm -f -- "${BASH_SOURCE[0]}"
+  exit 0
+fi
+
+# Acts on the theme in use once its turn comes, not on $1: a second quick
+# switch must not be undone by the first one's hook finishing late.
+"$helper" sync

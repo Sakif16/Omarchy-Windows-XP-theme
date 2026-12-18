@@ -1,0 +1,140 @@
+# Luna XP: Omarchy shell surfaces drawn the 2001 way.
+# Menus are white with the Luna highlight, tooltips and notifications are the
+# pale-yellow "balloon" (#FFFFE1 on a black hairline), dialogs sit on the
+# #ECE9D8 3D face inside a Luna-blue frame.
+
+[bar]
+# Used by Omarchy's own bar when the Luna taskbar is not active, and read by
+# the Luna taskbar for its notification-area text.
+background       = "#245DDB"
+background-alpha = 1.0
+text             = "#FFFFFF"
+active           = "#FFD54A"
+scale-with-font  = true
+size-horizontal  = 30
+size-vertical    = 30
+
+[hyprland]
+active-border            = "#0831D9"
+active-border-foreground = "#0831D9"
+
+[controls]
+normal-color        = "#000000"
+normal-fill-alpha   = 0.0
+normal-border       = "#003C74"
+normal-border-width = 1
+normal-border-alpha = 1.0
+
+hover-cursor-color        = "#000000"
+hover-cursor-fill-alpha   = 0.0
+hover-cursor-border       = "#E5A01A"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 1.0
+
+focus-color        = "#000000"
+focus-fill-alpha   = 0.0
+focus-border       = "#316AC5"
+focus-border-width = 1
+focus-border-alpha = 1.0
+
+selected-color        = "#FFFFFF"
+selected-fill-alpha   = 1.0
+selected-border       = "#316AC5"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.18
+selection-fill-alpha = 1.0
+
+[spacing]
+scale = 1.0
+scale-with-font = true
+
+[font]
+# Tahoma 8 pt at 96 dpi is 11 px: the size of every Luna menu, button and label.
+base-size = 11
+
+[popups]
+background       = "#FFFFFF"
+background-alpha = 1.0
+text             = "#000000"
+border           = "#ACA899"
+border-alpha     = 1.0
+border-width     = 1
+
+[tooltip]
+background       = "#FFFFE1"
+background-alpha = 1.0
+text             = "#000000"
+border           = "#000000"
+border-alpha     = 1.0
+
+[notifications]
+background       = "#FFFFE1"
+background-alpha = 1.0
+text             = "#000000"
+border           = "#000000"
+border-alpha     = 1.0
+border-width     = 1
+countdown        = "#316AC5"
+
+[launcher]
+background                = "#FFFFFF"
+background-alpha          = 1.0
+text                      = "#000000"
+border                    = "#0831D9"
+border-alpha              = 1.0
+scrim                     = "#000000"
+scrim-alpha               = 0.25
+selected-background       = "#316AC5"
+selected-background-alpha = 1.0
+selected-text             = "#FFFFFF"
+selected-border           = "#316AC5"
+selected-border-alpha     = 1.0
+
+[menu]
+background                = "#FFFFFF"
+background-alpha          = 1.0
+text                      = "#000000"
+border                    = "#0831D9"
+border-alpha              = 1.0
+scrim                     = "#000000"
+scrim-alpha               = 0.25
+selected-background       = "#316AC5"
+selected-background-alpha = 1.0
+selected-text             = "#FFFFFF"
+selected-border           = "#316AC5"
+selected-border-alpha     = 1.0
+
+[polkit]
+background       = "#ECE9D8"
+background-alpha = 1.0
+text             = "#000000"
+text-error       = "#C1272D"
+border           = "#0831D9"
+border-error     = "#C1272D"
+border-alpha     = 1.0
+scrim            = "#000000"
+scrim-alpha      = 0.35
+accent           = "#316AC5"
+
+[lock]
+# The Welcome screen blue.
+background       = "#5A7EDC"
+background-alpha = 0.92
+text             = "#FFFFFF"
+placeholder      = "#D6DFF7"
+text-error       = "#FFD54A"
+border           = "#FFFFFF"
+border-active    = "#F7B44B"
+border-error     = "#E21F26"
+border-alpha     = 1.0
+selection        = "#316AC5"
+selection-alpha  = 0.6
+
+[image-picker]
+text                    = "#FFFFFF"
+selected-border         = "#316AC5"
+selected-border-alpha   = 1.0
+unselected-border       = "#FFFFFF"
+unselected-border-alpha = 0.4

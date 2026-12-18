@@ -1,0 +1,121 @@
+#!/bin/bash
+# omarchy-luna-xp: turn the Luna XP desktop on or off.
+#
+#   omarchy-luna-xp enable    use the Luna taskbar, floating windows with
+#                             titlebars, and the apps' own icons
+#   omarchy-luna-xp disable   put back what was in use before 'enable'
+#   omarchy-luna-xp sync      enable if the Luna XP theme is in use,
+#                             disable otherwise
+#   omarchy-luna-xp status    print whether it is on
+#
+# The theme-set hook runs 'sync' after every theme change, so this rarely
+# needs running by hand. Runs one at a time: a quick second theme switch
+# waits for the first to finish, then syncs to the theme then in use.
+# Settings: ~/.config/omarchy/luna-xp/config (see the README).
+set -uo pipefail
+
+STATE_DIR="$HOME/.local/state/lunaxp"
+ENABLED="$STATE_DIR/enabled"
+PREVIOUS="$STATE_DIR/previous"
+CONFIG="$HOME/.config/omarchy/luna-xp/config"
+PLUGIN_ID="lunaxp.taskbar"
+
+TASKBAR=1
+FLOATING=1
+ICONS=original
+if [[ -f $CONFIG ]]; then
+  while IFS='=' read -r key value; do
+    key=${key//[[:space:]]/}
+    value=${value%%#*}
+    value=${value//\"/}
+    value=${value//[[:space:]]/}
+    case $key in
+      TASKBAR) TASKBAR=$value ;;
+      FLOATING) FLOATING=$value ;;
+      ICONS) ICONS=$value ;;
+    esac
+  done <"$CONFIG"
+fi
+
+current_bar() {
+  jq -r '.bar.id // "omarchy.bar"' "$HOME/.config/omarchy/shell.json" 2>/dev/null || echo omarchy.bar
+}
+
+enable() {
+  mkdir -p "$STATE_DIR"
+
+  # Remember what was in use, once: enabling twice must not overwrite it.
+  if [[ ! -f $ENABLED ]]; then
+    {
+      printf 'BAR=%s\n' "$(current_bar)"
+      printf 'LAYOUT=%s\n' "$(omarchy-hyprland-workspace-layout-default 2>/dev/null || echo dwindle)"
+      printf 'ICON_SET=%s\n' "$(omarchy-icons-current --id 2>/dev/null || echo papercraft)"
+    } >"$PREVIOUS"
+  fi
+  touch "$ENABLED"
+
+  if [[ $TASKBAR == 1 ]]; then
+    if [[ -d $HOME/.config/omarchy/plugins/$PLUGIN_ID ]]; then
+      [[ $(current_bar) == "$PLUGIN_ID" ]] || omarchy-bar use "$PLUGIN_ID" >/dev/null
+    else
+      echo "omarchy-luna-xp: the $PLUGIN_ID plugin is not installed; run install.sh" >&2
+    fi
+  fi
+
+  if [[ $FLOATING == 1 && $(omarchy-hyprland-workspace-layout-default 2>/dev/null) != floating ]]; then
+    omarchy-hyprland-workspace-layout-default floating >/dev/null
+  fi
+
+  if [[ -n $ICONS && $ICONS != keep && $(omarchy-icons-current --id 2>/dev/null) != "$ICONS" ]]; then
+    omarchy-icons-set "$ICONS" >/dev/null
+  fi
+}
+
+disable() {
+  [[ -f $ENABLED ]] || return 0
+
+  local BAR=omarchy.bar LAYOUT="" ICON_SET=""
+  if [[ -f $PREVIOUS ]]; then
+    while IFS='=' read -r key value; do
+      case $key in
+        BAR) BAR=$value ;;
+        LAYOUT) LAYOUT=$value ;;
+        ICON_SET) ICON_SET=$value ;;
+      esac
+    done <"$PREVIOUS"
+  fi
+
+  [[ $BAR == "$PLUGIN_ID" ]] && BAR=omarchy.bar
+  if [[ $(current_bar) == "$PLUGIN_ID" ]]; then
+    omarchy-bar use "$BAR" >/dev/null 2>&1 || omarchy-bar reset >/dev/null
+  fi
+
+  if [[ -n $LAYOUT && $(omarchy-hyprland-workspace-layout-default 2>/dev/null) != "$LAYOUT" ]]; then
+    omarchy-hyprland-workspace-layout-default "$LAYOUT" >/dev/null
+  fi
+
+  if [[ -n $ICON_SET && $(omarchy-icons-current --id 2>/dev/null) != "$ICON_SET" ]]; then
+    omarchy-icons-set "$ICON_SET" >/dev/null
+  fi
+
+  rm -f "$ENABLED" "$PREVIOUS"
+}
+
+theme_in_use() {
+  omarchy-theme-current 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr ' ' '-'
+}
+
+mkdir -p "$STATE_DIR"
+exec 8>"$STATE_DIR/.lock"
+flock 8
+
+case ${1:-} in
+  enable) enable ;;
+  disable) disable ;;
+  sync) if [[ $(theme_in_use) == "luna-xp" ]]; then enable; else disable; fi ;;
+  status) [[ -f $ENABLED ]] && echo "on" || echo "off" ;;
+  *)
+    echo "Usage: omarchy-luna-xp enable|disable|sync|status" >&2
+    exit 1
+    ;;
+esac

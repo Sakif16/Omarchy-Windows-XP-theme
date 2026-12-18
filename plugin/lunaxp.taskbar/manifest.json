@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "lunaxp.taskbar",
+  "name": "Luna XP Taskbar",
+  "version": "1.0.0",
+  "author": "Omarchy-Windows-XP-theme contributors",
+  "license": "MIT",
+  "description": "A full replacement bar in the 2001 Luna style: green Start button, Start menu built from your installed apps, task buttons for every window, notification area and clock",
+  "kinds": ["bar"],
+  "entryPoints": {
+    "bar": "Taskbar.qml"
+  }
+}

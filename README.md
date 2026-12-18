@@ -1,0 +1,200 @@
+# Luna XP for Omarchy
+
+A Windows XP–style desktop for [Omarchy](https://omarchy.org): the blue Luna
+taskbar with a green **start** button, a two-column Start menu filled with
+the apps you actually have installed, XP window frames and titlebars,
+Tahoma everywhere, and a light XP palette for the shell and your apps.
+
+![Luna XP on Omarchy](preview.png)
+
+> Not affiliated with or endorsed by Microsoft. "Windows" and "Windows XP"
+> are Microsoft trademarks, used here only to describe the look. This
+> repository contains no Microsoft artwork: the Start button carries the
+> Omarchy mark, the wallpapers are Creative Commons photos, and the icons
+> come from the public-domain Tango set. See [CREDITS.md](CREDITS.md).
+
+## What you get
+
+| Part | What it does |
+|---|---|
+| **Taskbar** | 30 px Luna gradient. Buttons for every open window (click to focus, click again to minimize, right-click for Restore / Minimize / Maximize / Close). Notification area with your tray apps, volume, network, battery and clock. |
+| **Start menu** | Your picture and name in the header. **Internet** and **E-mail** pinned at the top, following your default browser and mail app (e.g. Brave and HEY). Below them, your six most-used programs, learned as you launch them. **All Programs** opens cascading folders (Accessories, Games, Internet, Office, ...) built from your installed apps. On the right: My Documents, My Recent Documents (your real recent files), My Pictures, My Music, My Computer, Control Panel, Connect To, Printers and Faxes, Help and Support, Search, Run... At the bottom: **Log Off** and **Turn Off Computer**. |
+| **Dialogs** | "Turn off computer" (Stand By / Turn Off / Restart) and "Log Off" (Switch User / Log Off), shown over a screen that fades to grey. A Run box that opens programs, folders, files and web addresses, and remembers what you typed. A volume slider with Mute. |
+| **Windows** | Workspaces become floating, so every window gets an XP titlebar: blue caption, app icon, bold white title, and minimize / maximize / red close buttons. A 3 px Luna-blue frame, square corners and a soft drop shadow. Inactive windows turn pale blue, as in XP. |
+| **Fonts** | Tahoma for the interface, Trebuchet MS for titles and the Start button. Both are downloaded at install time (see below). |
+| **Colors** | A light XP palette (white, #ECE9D8 beige, #316AC5 selection blue) for Omarchy's menus, launcher, notifications, lock screen and every themed app. Terminals get the classic black console with its 16 colors. |
+| **Wallpapers** | Your own XP wallpaper, if you put it in `backgrounds/` (see below). Otherwise three Creative Commons photos of green hills under blue skies. |
+| **Shortcuts** | `Ctrl + Esc` opens the Start menu, `Super + R` the Run box. Omarchy's own shortcuts keep working. |
+
+## Install
+
+You need Omarchy 4.6 or newer. Everything else is listed in
+[requirements.txt](requirements.txt), and the installer checks for it.
+
+```bash
+git clone https://github.com/<you>/Omarchy-Windows-XP-theme.git
+cd Omarchy-Windows-XP-theme
+./install.sh
+```
+
+That's all. The installer:
+
+1. copies the theme to `~/.config/omarchy/themes/luna-xp`,
+2. copies the taskbar plugin to `~/.config/omarchy/plugins/lunaxp.taskbar`,
+3. adds a small helper (`~/.local/bin/omarchy-luna-xp`) and a theme-set hook,
+4. downloads Tahoma (Wine's open-source version) and Trebuchet MS
+   (Microsoft's free core-fonts installer) into `~/.local/share/fonts/luna-xp`,
+   checking each against a pinned SHA-256 checksum,
+5. switches to the theme.
+
+It needs no root and is safe to run again to update.
+
+**Log out and back in once after the first install.** Hyprland reads fonts
+only when it starts, so window titles switch to Trebuchet MS after a
+restart. Everything else updates right away.
+
+Installer options:
+
+| Option | Effect |
+|---|---|
+| `--no-apply` | Install, but keep your current theme. Switch later with `omarchy theme set "Luna Xp"`. |
+| `--no-fonts` | Don't download any fonts. |
+| `--system-fonts` | Install the fonts as AUR packages (`ttf-tahoma`, `ttf-ms-fonts`) with yay instead. Asks for sudo. |
+
+### Using the original XP wallpaper
+
+The repository doesn't include the "Bliss" photo, because it's Microsoft's
+copyright. If you have a copy, save it as `backgrounds/1-bliss.jpg` before
+running `./install.sh`. Any images in `backgrounds/` replace the bundled
+wallpapers, and `.gitignore` keeps them out of your commits, so they stay
+on your machine. Then switch to it with `Super + Ctrl + Space` or
+`omarchy theme bg set ~/.config/omarchy/themes/luna-xp/backgrounds/1-bliss.jpg`.
+
+> **Install it with `install.sh`, not `omarchy theme install`.**
+> Omarchy deliberately drops a cloned theme's `hyprland.lua` and terminal
+> configs, and doesn't install bar plugins, so a theme installed that way
+> keeps only the colors and wallpapers.
+
+## Switching themes
+
+Choosing any other theme (`Super + Ctrl + Shift + Space`, or
+`omarchy theme set <name>`) puts back the bar, window layout and icon set
+you had before. Choosing Luna XP again brings the taskbar and floating
+windows back. A hook does this automatically.
+
+## Uninstall
+
+```bash
+./uninstall.sh          # keeps your settings in ~/.config/omarchy/luna-xp
+./uninstall.sh --purge  # removes those too
+```
+
+This puts back your previous theme, bar, window layout and icon set, then
+removes the theme, plugin, hook, helper, fonts and state files.
+
+## Settings
+
+`~/.config/omarchy/luna-xp/config` (changes apply the next time the theme
+is set: `omarchy theme set "Luna Xp"`):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `TASKBAR` | `1` | Replace Omarchy's bar with the Luna taskbar and Start menu. |
+| `FLOATING` | `1` | Make workspaces floating so every window gets an XP titlebar. `0` keeps Omarchy's tiling layout (titlebars then appear only on floating windows). |
+| `ICONS` | `original` | Icon set while the theme is on: `original` shows each app's own icon (closest to XP), `keep` leaves your icon set alone. |
+| `STRICT_LOOK` | `1` | Force XP window chrome: 3 px frame, square corners, opaque windows, no blur, no dimming. `0` keeps your own look'n'feel settings. |
+| `KEYBINDS` | `1` | `Ctrl + Esc` for the Start menu and `Super + R` for Run. |
+
+### Customizing the Start menu
+
+Create `~/.config/omarchy/luna-xp/start-menu.json`. It's read live, so
+there's no need to restart anything:
+
+```json
+{
+  "pinned": ["brave-browser", "HEY", "org.gnome.Calculator"],
+  "hidden": ["avahi-discover", "bvnc"]
+}
+```
+
+- `pinned` replaces the Internet / E-mail pair at the top of the left
+  column with the apps you list.
+- `hidden` removes apps from the Start menu and All Programs.
+
+Both take desktop-file ids: the file name in `/usr/share/applications` or
+`~/.local/share/applications`, without `.desktop`.
+
+Your picture in the header is `~/.face` if you have one. The most-used list
+is stored in `~/.local/state/lunaxp/usage.json`, and the Run box's history
+in `~/.local/state/lunaxp/run-history`. Delete them to start fresh.
+
+### Changing the Start button emblem
+
+Replace `~/.config/omarchy/plugins/lunaxp.taskbar/assets/start-logo.png`
+with any square, transparent PNG of about 72 px. A reinstall overwrites it,
+so keep your own copy.
+
+## Commands
+
+```bash
+omarchy-shell lunaxp.taskbar start     # open or close the Start menu
+omarchy-shell lunaxp.taskbar run       # open the Run box
+omarchy-shell lunaxp.taskbar turnOff   # "Turn off computer" dialog
+omarchy-shell lunaxp.taskbar logOff    # "Log Off" dialog
+omarchy-luna-xp status                 # on / off
+omarchy-luna-xp enable | disable       # the taskbar + floating windows, by hand
+```
+
+## What isn't like XP, and why
+
+The goal is to be as close as Omarchy allows. These are the limits:
+
+- **No Microsoft artwork.** No Windows flag, no Bliss photo, no XP icon set,
+  no XP sounds. They're copyrighted and trademarked, and this repository is
+  meant to be shared. The Start button has the Omarchy mark, the icons are
+  Tango (from the same era and similar in style), and the wallpapers are
+  CC-licensed photos.
+- **The inside of apps keeps its own style.** Brave, Files, LibreOffice and
+  so on draw their own buttons and menus (GTK, libadwaita, Chromium). The
+  theme can color them through Omarchy, but it can't turn them into XP
+  controls.
+- **Titlebars are a flat Luna blue**, not XP's vertical gradient. Hyprland's
+  titlebar plugin draws only solid colors. The window frame and buttons
+  follow XP's colors and layout.
+- **Window corners are square.** XP rounds the top two corners only, and
+  Hyprland can round all four or none.
+- **Omarchy's bar widgets aren't shown.** The Luna taskbar replaces the
+  whole bar, so widgets like the workspace switcher are gone while it's on.
+  Their shortcuts still work (`Super + 1..9`, and so on), and the tray,
+  volume, network, battery and clock are on the taskbar.
+
+Note that the Turn Off and Log Off dialogs are real: their buttons call
+Omarchy's own suspend, shutdown, restart, lock and logout commands. Cancel
+or `Esc` closes them.
+
+## Repository layout
+
+```
+colors.toml, shell.toml        palette and shell surfaces (Omarchy theme)
+hyprland.lua                   XP window frame, titlebars, shortcuts
+kitty.conf, alacritty.toml,
+ghostty.conf, foot.ini         black console with the 16 classic colors
+backgrounds/                   your own wallpapers (kept out of git)
+preview.png                    screenshot
+plugin/lunaxp.taskbar/         the taskbar, Start menu and dialogs (Quickshell QML)
+  assets/                      icons, built by tools/build-assets.sh
+resources/                     icon sources (Tango SVGs, our own SVGs) and
+                               the bundled wallpapers (resources/wallpapers/)
+bin/omarchy-luna-xp            turns the taskbar and floating windows on and off
+hooks/50-luna-xp               runs it when the theme changes
+tools/build-assets.sh          rebuilds plugin assets from resources/
+install.sh, uninstall.sh
+requirements.txt               what it needs
+AGENTS.md                      step-by-step instructions for AI agents
+CREDITS.md, LICENSE
+```
+
+## License
+
+Code and documentation: MIT ([LICENSE](LICENSE)). Wallpapers and icons keep
+their own licenses ([CREDITS.md](CREDITS.md)).
