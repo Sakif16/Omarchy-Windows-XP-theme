@@ -61,6 +61,14 @@ hyprctl getoption decoration:rounding -j | jq .int      # 0
 hyprctl configerrors                                    # prints nothing
 fc-list : family | grep -xE 'Tahoma|Trebuchet MS'       # both names
 omarchy plugin validate ~/.config/omarchy/plugins/lunaxp.taskbar
+xdg-mime query default inode/directory                  # lunaxp-explorer.desktop
+```
+
+To check the Explorer:
+
+```bash
+omarchy-luna-xp-explorer computer:///   # a "My Computer" window opens
+qs -p ~/.local/share/omarchy-luna-xp/explorer ipc call explorer open "$HOME" ""   # another window, same process
 ```
 
 To check the Start menu without touching the mouse:
@@ -85,6 +93,7 @@ After editing it, apply with `omarchy theme set "Luna Xp"`.
 | `ICONS` | `original` / `keep` | `original` | Use each app's own icons while the theme is on |
 | `STRICT_LOOK` | `1` / `0` | `1` | Force the 3 px frame, square corners, opacity 1, no blur |
 | `KEYBINDS` | `1` / `0` | `1` | `Ctrl + Esc` Start menu, `Super + R` Run |
+| `EXPLORER` | `1` / `0` | `1` | XP Explorer as the folder handler and on Omarchy's file manager keys; `0` puts the previous file manager back |
 
 Start menu contents: `~/.config/omarchy/luna-xp/start-menu.json`, read live
 with no reload needed:
@@ -106,7 +115,7 @@ Write valid JSON: if it doesn't parse, the menu falls back to the defaults.
 ## 4. Switching themes and uninstalling
 
 - Switching to another theme restores the user's previous bar, window
-  layout and icon set automatically (through the hook
+  layout, icon set and file manager automatically (through the hook
   `~/.config/omarchy/hooks/theme-set.d/50-luna-xp`). Nothing to do by hand.
 - To remove everything:
 
@@ -116,7 +125,7 @@ Write valid JSON: if it doesn't parse, the menu falls back to the defaults.
   ```
 
   It switches back to the theme used before the install (or Tokyo Night),
-  then removes the theme, plugin, helper, hook, fonts and state.
+  then removes the theme, plugin, Explorer, helpers, hook, fonts and state.
 
 ## 5. Troubleshooting
 
@@ -128,6 +137,9 @@ Write valid JSON: if it doesn't parse, the menu falls back to the defaults.
 | Rounded corners or see-through windows | `STRICT_LOOK=1` in the config, then `omarchy theme set "Luna Xp"` |
 | Fonts look wrong in titlebars only | The user hasn't logged out since the first install |
 | Start menu app missing | It must have a `.desktop` file with `NoDisplay` unset; check `hidden` in `start-menu.json` |
+| Folders still open in Files (Folio) | `xdg-mime query default inode/directory` should print `lunaxp-explorer.desktop`; check `EXPLORER=1`, then `omarchy theme set "Luna Xp"` |
+| `Super + E` still opens Files | The key must be bound to Omarchy's launcher (`{ omarchy = "files" }`) in `~/.config/hypr/bindings.lua`; the theme redirects that launcher. After installing, the theme must be set again (install.sh does it) |
+| Explorer doesn't open, or shows errors | `qs log -p ~/.local/share/omarchy-luna-xp/explorer`; run `qs -p ~/.local/share/omarchy-luna-xp/explorer` in a terminal to see QML errors |
 | `Ctrl + Esc` / `Super + R` do nothing | `KEYBINDS=1`, then `omarchy theme set "Luna Xp"`. Another binding of the user's may take the key: `hyprctl binds -j \| jq '.[] \| select(.key=="ESCAPE")'` |
 
 ## Files this installs
@@ -138,13 +150,17 @@ Write valid JSON: if it doesn't parse, the menu falls back to the defaults.
 | `~/.config/omarchy/plugins/lunaxp.taskbar/` | the taskbar plugin |
 | `~/.config/omarchy/hooks/theme-set.d/50-luna-xp` | theme-switch hook |
 | `~/.local/bin/omarchy-luna-xp` | on/off helper |
+| `~/.local/share/omarchy-luna-xp/explorer/` | the XP Explorer (Quickshell app) |
+| `~/.local/bin/omarchy-luna-xp-explorer` | opens a folder in it |
+| `~/.local/share/applications/lunaxp-explorer.desktop` | its launcher entry ("Windows Explorer"), the folder handler |
+| `~/.local/share/icons/hicolor/128x128/apps/lunaxp-explorer.png` | its icon |
 | `~/.config/omarchy/luna-xp/config` | settings |
 | `~/.local/share/fonts/luna-xp/` | Tahoma, Trebuchet MS |
-| `~/.local/state/lunaxp/` | saved previous settings, usage counts, Run history |
+| `~/.local/state/lunaxp/` | saved previous settings, usage counts, Run history, Explorer settings |
 
 It also changes, and restores on switch or uninstall: `bar.id` in
-`~/.config/omarchy/shell.json`, the default workspace layout, and the icon
-set.
+`~/.config/omarchy/shell.json`, the default workspace layout, the icon
+set, and the default handler for folders (`inode/directory`).
 
 ## Rules for agents
 

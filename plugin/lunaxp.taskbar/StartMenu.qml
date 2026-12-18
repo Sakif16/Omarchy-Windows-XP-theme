@@ -331,7 +331,7 @@ PanelWindow {
           RightItem {
             width: right.width; bold: true; title: "My Computer"
             iconSource: Qt.resolvedUrl("assets/tango/computer.svg")
-            onActivated: { win.host.openPath("/"); win.host.closeStart() }
+            onActivated: { win.host.openPath("/", "computer:///"); win.host.closeStart() }
             onHoveredChanged: if (hovered) win.flyout = ""
           }
 

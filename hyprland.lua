@@ -17,7 +17,7 @@ local function luna()
   local home = os.getenv("HOME") or ""
 
   local function read_settings()
-    local settings = { STRICT_LOOK = "1", KEYBINDS = "1" }
+    local settings = { STRICT_LOOK = "1", KEYBINDS = "1", EXPLORER = "1" }
     local file = io.open(home .. "/.config/omarchy/luna-xp/config", "r")
     if file then
       for line in file:lines() do
@@ -180,6 +180,33 @@ local function luna()
       local result = load(...)
       wrap_titlebar_buttons()
       return result
+    end
+  end
+
+  -- The file manager keys (Super + Shift + F, and any binding of the user's
+  -- to Omarchy's "files" launcher, such as Super + E) open the XP Explorer.
+  -- Omarchy's default bindings were made before this file loads, so those two
+  -- are bound again; the user's own come later and pass through the wrapper.
+  local explorer = home .. "/.local/bin/omarchy-luna-xp-explorer"
+  local explorer_file = io.open(explorer, "r")
+  if explorer_file then explorer_file:close() end
+  if settings.EXPLORER ~= "0" and explorer_file and hl.dsp and type(hl.dsp.exec_cmd) == "function" then
+    local redirect = {
+      ["omarchy-launch-files"] = "omarchy-luna-xp-explorer",
+      ["omarchy-launch-files-cwd"] = "omarchy-luna-xp-explorer \"$(omarchy-cmd-terminal-cwd)\"",
+    }
+    local exec_cmd = hl.dsp.exec_cmd
+    hl.dsp.exec_cmd = function(command, ...)
+      if type(command) == "string" and redirect[command] then
+        return exec_cmd(redirect[command], ...)
+      end
+      return exec_cmd(command, ...)
+    end
+    if _G.omarchy_default_bindings ~= false and type(hl.unbind) == "function" then
+      hl.unbind("SUPER + SHIFT + F")
+      hl.bind("SUPER + SHIFT + F", hl.dsp.exec_cmd("omarchy-launch-files"), { description = "File manager" })
+      hl.unbind("SUPER + ALT + SHIFT + F")
+      hl.bind("SUPER + ALT + SHIFT + F", hl.dsp.exec_cmd("omarchy-launch-files-cwd"), { description = "File manager (cwd)" })
     end
   end
 

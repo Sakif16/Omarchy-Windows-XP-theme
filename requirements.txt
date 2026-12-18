@@ -14,13 +14,18 @@ pacman: curl               # downloads the fonts
 pacman: libarchive         # bsdtar, unpacks Trebuchet MS from Microsoft's installer
 pacman: fontconfig         # fc-list / fc-cache
 pacman: coreutils          # sha256sum
+pacman: glib2              # gio: the Explorer's Recycle Bin and app launching
+pacman: xdg-utils          # xdg-mime / xdg-open: makes the Explorer the folder handler
+pacman: util-linux         # lsblk: My Computer's drives
 
 # --- Fonts (downloaded by install.sh into ~/.local/share/fonts/luna-xp) --
 font: Tahoma               # Wine's metric-compatible Tahoma, LGPL-2.1 (AUR: ttf-tahoma)
 font: Trebuchet MS         # Microsoft core fonts for the web (AUR: ttf-ms-fonts)
 
 # --- Optional -------------------------------------------------------------
-pacman: zenity             # makes the Run box's Browse... button work
+pacman: zenity             # makes the Run box's Browse... button and the Explorer's Copy To / Move To Folder work
+pacman: udisks2            # udisksctl: mounting and ejecting drives from My Computer
+pacman: wl-clipboard       # wl-copy / wl-paste: copy and paste files between the Explorer and other apps
 pacman: system-config-printer  # "Printers and Faxes" opens it; otherwise the CUPS web page
 
 # --- Only for rebuilding the icons (tools/build-assets.sh) ---------------

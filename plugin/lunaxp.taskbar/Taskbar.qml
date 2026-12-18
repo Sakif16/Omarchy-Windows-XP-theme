@@ -124,8 +124,12 @@ Item {
     Quickshell.execDetached(argv)
   }
 
-  function openPath(path) {
-    root.exec(["xdg-open", String(path)])
+  // Opens a folder in the default file manager. explorerPath is where the
+  // Luna XP Explorer goes instead when it is that default (computer:///).
+  function openPath(path, explorerPath) {
+    root.exec(["bash", "-c",
+      'if command -v omarchy-luna-xp-explorer >/dev/null && [[ $(xdg-mime query default inode/directory 2>/dev/null) == lunaxp-explorer.desktop ]]; then exec omarchy-luna-xp-explorer "$2"; else exec xdg-open "$1"; fi',
+      "luna-open", String(path), String(explorerPath || path)])
   }
 
   function runCommand(text) {

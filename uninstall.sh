@@ -13,6 +13,10 @@ HELPER="$HOME/.local/bin/omarchy-luna-xp"
 CONFIG_DIR="$HOME/.config/omarchy/luna-xp"
 STATE_DIR="$HOME/.local/state/lunaxp"
 FONT_DIR="$HOME/.local/share/fonts/luna-xp"
+EXPLORER_DIR="$HOME/.local/share/omarchy-luna-xp"
+EXPLORER_BIN="$HOME/.local/bin/omarchy-luna-xp-explorer"
+EXPLORER_DESKTOP="$HOME/.local/share/applications/lunaxp-explorer.desktop"
+EXPLORER_ICON="$HOME/.local/share/icons/hicolor/128x128/apps/lunaxp-explorer.png"
 
 PURGE=0
 [[ ${1:-} == "--purge" ]] && PURGE=1
@@ -32,9 +36,17 @@ if [[ $current == "$THEME_NAME" ]]; then
   omarchy-theme-set "$previous" || true
 fi
 
-say "Removing the theme, plugin, hook and helper"
-rm -rf "$THEME_DIR" "$PLUGIN_DIR"
-rm -f "$HOOK" "$HELPER"
+say "Removing the theme, plugin, Explorer, hook and helper"
+qs kill -p "$EXPLORER_DIR/explorer" >/dev/null 2>&1 || true
+# The Explorer stays the folder handler only while its desktop file exists.
+if [[ $(xdg-mime query default inode/directory 2>/dev/null) == lunaxp-explorer.desktop ]]; then
+  previous=$(cat "$STATE_DIR/previous-file-manager" 2>/dev/null || true)
+  [[ -z $previous || $previous == lunaxp-explorer.desktop ]] && previous=folio.desktop
+  xdg-mime default "$previous" inode/directory || true
+fi
+rm -rf "$THEME_DIR" "$PLUGIN_DIR" "$EXPLORER_DIR"
+rm -f "$HOOK" "$HELPER" "$EXPLORER_BIN" "$EXPLORER_DESKTOP" "$EXPLORER_ICON"
+command -v update-desktop-database >/dev/null && update-desktop-database "$(dirname "$EXPLORER_DESKTOP")" >/dev/null 2>&1 || true
 omarchy-shell shell reloadPlugins >/dev/null 2>&1 || true
 
 if [[ -d $FONT_DIR ]]; then

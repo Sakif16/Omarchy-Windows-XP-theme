@@ -11,7 +11,9 @@ Tahoma everywhere, and a light XP palette for the shell and your apps.
 > are Microsoft trademarks, used here only to describe the look. This
 > repository contains no Microsoft artwork: the Start button carries the
 > Omarchy mark, the wallpapers are Creative Commons photos, and the icons
-> come from the public-domain Tango set. See [CREDITS.md](CREDITS.md).
+> come from the public-domain Tango set. See [CREDITS.md](CREDITS.md). The
+> screenshots show the author's own copy of the XP "Bliss" wallpaper, which
+> is not included (see [Using the original XP wallpaper](#using-the-original-xp-wallpaper)).
 
 ## What you get
 
@@ -20,6 +22,7 @@ Tahoma everywhere, and a light XP palette for the shell and your apps.
 | **Taskbar** | 30 px Luna gradient. Buttons for every open window (click to focus, click again to minimize, right-click for Restore / Minimize / Maximize / Close). Notification area with your tray apps, volume, network, battery and clock. |
 | **Start menu** | Your picture and name in the header. **Internet** and **E-mail** pinned at the top, following your default browser and mail app (e.g. Brave and HEY). Below them, your six most-used programs, learned as you launch them. **All Programs** opens cascading folders (Accessories, Games, Internet, Office, ...) built from your installed apps. On the right: My Documents, My Recent Documents (your real recent files), My Pictures, My Music, My Computer, Control Panel, Connect To, Printers and Faxes, Help and Support, Search, Run... At the bottom: **Log Off** and **Turn Off Computer**. |
 | **Dialogs** | "Turn off computer" (Stand By / Turn Off / Restart) and "Log Off" (Switch User / Log Off), shown over a screen that fades to grey. A Run box that opens programs, folders, files and web addresses, and remembers what you typed. A volume slider with Mute. |
+| **Explorer** | An XP-style file manager that becomes your default one. It has XP's menu bar (File, Edit, View, Favorites, Tools, Help) and toolbar (Back and Forward with history, Up, Search, Folders, Views). The Address bar has a drop-down and Go. The blue task pane on the left has File and Folder Tasks, Other Places and Details, with a picture preview. Five views: Thumbnails, Tiles, Icons, List and Details, with sortable, resizable columns. **My Computer** lists your drives (double-click an unmounted drive to mount it) and **Recycle Bin** lists your real trash, with Restore and Empty. You also get the Folders tree, the Search pane, Properties with a disk-usage pie chart, and XP's confirmation boxes. It handles Cut / Copy / Paste ("Copy of ..."), rename in place (F2 or a slow second click), New Folder, rubber-band selection, type-ahead and XP's keyboard shortcuts. Opens with `Super + E`, `Super + Shift + F`, My Computer and My Documents in the Start menu, and any "open folder" from other apps. |
 | **Windows** | Workspaces become floating, so every window gets an XP titlebar: blue caption, app icon, bold white title, and minimize / maximize / red close buttons. A 3 px Luna-blue frame, square corners and a soft drop shadow. Inactive windows turn pale blue, as in XP. |
 | **Fonts** | Tahoma for the interface, Trebuchet MS for titles and the Start button. Both are downloaded at install time (see below). |
 | **Colors** | A light XP palette (white, #ECE9D8 beige, #316AC5 selection blue) for Omarchy's menus, launcher, notifications, lock screen and every themed app. Terminals get the classic black console with its 16 colors. |
@@ -104,6 +107,35 @@ is set: `omarchy theme set "Luna Xp"`):
 | `ICONS` | `original` | Icon set while the theme is on: `original` shows each app's own icon (closest to XP), `keep` leaves your icon set alone. |
 | `STRICT_LOOK` | `1` | Force XP window chrome: 3 px frame, square corners, opaque windows, no blur, no dimming. `0` keeps your own look'n'feel settings. |
 | `KEYBINDS` | `1` | `Ctrl + Esc` for the Start menu and `Super + R` for Run. |
+| `EXPLORER` | `1` | Make the XP Explorer the file manager: folders open in it, and so do Omarchy's file manager shortcuts. Your previous file manager comes back when you switch themes, uninstall, or set `0`. |
+
+### The Explorer
+
+| Thumbnails, with a picture preview in Details | Details view | My Computer |
+|---|---|---|
+| ![Explorer in Thumbnails view](screenshots/explorer-thumbnails.png) | ![Explorer in Details view](screenshots/explorer-details.png) | ![My Computer](screenshots/explorer-my-computer.png) |
+
+Its keyboard follows XP:
+
+| Keys | Action |
+|---|---|
+| `Enter` / `Alt + Enter` | Open / Properties |
+| `Backspace`, `Alt + Up` | Up one level |
+| `Alt + Left` / `Alt + Right` (or the mouse's back and forward buttons) | Back / Forward |
+| `F2` | Rename |
+| `Delete` / `Shift + Delete` | Send to the Recycle Bin / delete permanently |
+| `Ctrl + C`, `Ctrl + X`, `Ctrl + V`, `Ctrl + A` | Copy, Cut, Paste, Select All |
+| `Ctrl + Shift + N` | New Folder |
+| `F3` or `Ctrl + E` | Search pane |
+| `F4`, `Alt + D` | Address drop-down, Address bar |
+| `F5` | Refresh |
+| `Ctrl + N` / `Ctrl + W` | New window / close window |
+
+Its view choices, the status bar, hidden files and "Hide extensions for
+known file types" are remembered in `~/.local/state/lunaxp/explorer.json`.
+Favorites are your GTK bookmarks (`~/.config/gtk-3.0/bookmarks`), the same
+list Files and the file pickers use. Files copied in other apps paste into
+it, and files copied in it paste into them.
 
 ### Customizing the Start menu
 
@@ -141,6 +173,8 @@ omarchy-shell lunaxp.taskbar start     # open or close the Start menu
 omarchy-shell lunaxp.taskbar run       # open the Run box
 omarchy-shell lunaxp.taskbar turnOff   # "Turn off computer" dialog
 omarchy-shell lunaxp.taskbar logOff    # "Log Off" dialog
+omarchy-luna-xp-explorer [folder|file] # open the Explorer (a file opens its folder, selected)
+omarchy-luna-xp-explorer computer:///  # My Computer (trash:/// for the Recycle Bin)
 omarchy-luna-xp status                 # on / off
 omarchy-luna-xp enable | disable       # the taskbar + floating windows, by hand
 ```
@@ -161,6 +195,13 @@ The goal is to be as close as Omarchy allows. These are the limits:
 - **Titlebars are a flat Luna blue**, not XP's vertical gradient. Hyprland's
   titlebar plugin draws only solid colors. The window frame and buttons
   follow XP's colors and layout.
+- **Explorer windows are all titled "Windows Explorer".** Omarchy's
+  titlebar plugin shows each app's name, not its window title, so the
+  caption doesn't change to the folder's name as in XP. The address bar
+  and the taskbar button do show the folder.
+- **No Network Places, Control Panel applets or shell extensions.** The
+  Explorer's links to system information, programs and settings open
+  Omarchy's own About screen and Setup and Install menus.
 - **Window corners are square.** XP rounds the top two corners only, and
   Hyprland can round all four or none.
 - **Omarchy's bar widgets aren't shown.** The Luna taskbar replaces the
@@ -180,14 +221,18 @@ hyprland.lua                   XP window frame, titlebars, shortcuts
 kitty.conf, alacritty.toml,
 ghostty.conf, foot.ini         black console with the 16 classic colors
 backgrounds/                   your own wallpapers (kept out of git)
-preview.png                    screenshot
+preview.png                    screenshot of the desktop
+screenshots/                   screenshots of the Explorer
 plugin/lunaxp.taskbar/         the taskbar, Start menu and dialogs (Quickshell QML)
   assets/                      icons, built by tools/build-assets.sh
+explorer/                      the XP Explorer (a Quickshell app; shell.qml is its root)
+  assets/                      icons, built by tools/build-assets.sh
+bin/omarchy-luna-xp-explorer   opens a folder in it, starting it if needed
 resources/                     icon sources (Tango SVGs, our own SVGs) and
                                the bundled wallpapers (resources/wallpapers/)
 bin/omarchy-luna-xp            turns the taskbar and floating windows on and off
 hooks/50-luna-xp               runs it when the theme changes
-tools/build-assets.sh          rebuilds plugin assets from resources/
+tools/build-assets.sh          rebuilds the plugin's and Explorer's assets from resources/
 install.sh, uninstall.sh
 requirements.txt               what it needs
 AGENTS.md                      step-by-step instructions for AI agents

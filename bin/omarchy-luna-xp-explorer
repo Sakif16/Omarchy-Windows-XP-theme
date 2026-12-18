@@ -1,0 +1,63 @@
+#!/bin/bash
+# omarchy-luna-xp-explorer: open a folder in the Luna XP Explorer.
+#
+#   omarchy-luna-xp-explorer               My Documents
+#   omarchy-luna-xp-explorer DIR           that folder
+#   omarchy-luna-xp-explorer FILE          its folder, with the file selected
+#   omarchy-luna-xp-explorer computer:///  My Computer (also trash:///)
+#
+# One Explorer process serves every window: a running one gets the folder
+# over Quickshell IPC, and the first call starts it.
+set -uo pipefail
+
+APP_DIR="${LUNAXP_EXPLORER_DIR:-$HOME/.local/share/omarchy-luna-xp/explorer}"
+STATE_DIR="$HOME/.local/state/lunaxp"
+
+if [[ ! -f $APP_DIR/shell.qml ]]; then
+  echo "omarchy-luna-xp-explorer: the Explorer is not installed in $APP_DIR; run install.sh" >&2
+  exit 1
+fi
+
+# Desktop files and file managers' callers pass file:// URLs.
+target=${1:-}
+if [[ $target == file://* ]]; then
+  target=${target#file://}
+  target=${target#localhost}
+  target=$(printf '%b' "${target//%/\\x}")
+fi
+[[ $target == "~" || $target == "~/"* ]] && target="$HOME${target:1}"
+
+select=""
+case $target in
+  "" | computer:* | trash:*) ;;
+  *)
+    [[ $target == /* ]] || target="$PWD/$target"
+    if [[ -e $target && ! -d $target ]]; then
+      select=$target
+      target=$(dirname -- "$target")
+    fi
+    ;;
+esac
+
+open_running() {
+  qs -p "$APP_DIR" ipc call explorer open "$target" "$select" >/dev/null 2>&1
+}
+
+open_running && exit 0
+
+# Start it, once, even when several calls race.
+mkdir -p "$STATE_DIR"
+exec 9>"$STATE_DIR/.explorer-lock"
+flock 9
+open_running && exit 0
+
+LUNAXP_EXPLORER_OPEN="$target" LUNAXP_EXPLORER_SELECT="$select" \
+  setsid uwsm-app -- qs -p "$APP_DIR" -n >/dev/null 2>&1 &
+
+# Hold the lock until it answers, so a second call opens a window in it
+# instead of starting another process.
+for _ in $(seq 50); do
+  sleep 0.1
+  qs -p "$APP_DIR" ipc show >/dev/null 2>&1 && exit 0
+done
+exit 0

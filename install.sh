@@ -20,6 +20,10 @@ HELPER="$HOME/.local/bin/omarchy-luna-xp"
 CONFIG_DIR="$HOME/.config/omarchy/luna-xp"
 STATE_DIR="$HOME/.local/state/lunaxp"
 FONT_DIR="$HOME/.local/share/fonts/luna-xp"
+EXPLORER_DIR="$HOME/.local/share/omarchy-luna-xp/explorer"
+EXPLORER_BIN="$HOME/.local/bin/omarchy-luna-xp-explorer"
+EXPLORER_DESKTOP="$HOME/.local/share/applications/lunaxp-explorer.desktop"
+EXPLORER_ICON="$HOME/.local/share/icons/hicolor/128x128/apps/lunaxp-explorer.png"
 
 APPLY=1
 FONTS=user
@@ -46,6 +50,12 @@ for tool in jq curl bsdtar fc-cache sha256sum; do
   command -v "$tool" >/dev/null || die "$tool is missing. Install it with: sudo pacman -S --needed jq curl libarchive fontconfig coreutils"
 done
 [[ -f $SRC/colors.toml && -d $SRC/plugin/$PLUGIN_ID ]] || die "Run this from the Omarchy-Windows-XP-theme folder."
+for tool in qs gio xdg-mime; do
+  command -v "$tool" >/dev/null || die "$tool is missing. Install it with: sudo pacman -S --needed quickshell glib2 xdg-utils"
+done
+for tool in udisksctl lsblk wl-copy zenity; do
+  command -v "$tool" >/dev/null || warn "$tool is missing: the Explorer works without it, minus a feature (see requirements.txt)."
+done
 [[ -f /usr/lib/omarchy-hyprland-titlebars/titlebars.so ]] ||
   warn "Omarchy's titlebar plugin (omarchy-hyprland-titlebars) is not installed: floating windows will have no XP titlebars."
 
@@ -97,6 +107,18 @@ mkdir -p "$(dirname "$PLUGIN_DIR")"
 cp -r "$SRC/plugin/$PLUGIN_ID" "$PLUGIN_DIR"
 omarchy-plugin-validate "$PLUGIN_DIR" >/dev/null || die "The plugin failed Omarchy's validation."
 
+# --------------------------------------------------------------- explorer
+say "Installing the XP Explorer to $EXPLORER_DIR"
+qs kill -p "$EXPLORER_DIR" >/dev/null 2>&1 || true
+rm -rf "$EXPLORER_DIR"
+mkdir -p "$(dirname "$EXPLORER_DIR")"
+cp -r "$SRC/explorer" "$EXPLORER_DIR"
+install -Dm755 "$SRC/bin/omarchy-luna-xp-explorer" "$EXPLORER_BIN"
+install -Dm644 "$SRC/explorer/lunaxp-explorer.desktop" "$EXPLORER_DESKTOP"
+install -Dm644 "$SRC/explorer/assets/explorer.png" "$EXPLORER_ICON"
+command -v update-desktop-database >/dev/null && update-desktop-database "$(dirname "$EXPLORER_DESKTOP")" >/dev/null 2>&1 || true
+command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+
 # ------------------------------------------------------- helper and hook
 say "Installing the omarchy-luna-xp helper and the theme-set hook"
 install -Dm755 "$SRC/bin/omarchy-luna-xp" "$HELPER"
@@ -120,6 +142,16 @@ ICONS=original
 STRICT_LOOK=1
 # Ctrl + Esc opens the Start menu, Super + R the Run box (1 or 0).
 KEYBINDS=1
+# Open folders, Super + E and Super + Shift + F in the XP Explorer (1),
+# or keep your own file manager (0).
+EXPLORER=1
+EOF
+elif ! grep -q '^EXPLORER=' "$CONFIG_DIR/config"; then
+  # An older install's settings: add the Explorer's, on.
+  cat >>"$CONFIG_DIR/config" <<'EOF'
+# Open folders, Super + E and Super + Shift + F in the XP Explorer (1),
+# or keep your own file manager (0).
+EXPLORER=1
 EOF
 fi
 
@@ -176,6 +208,11 @@ have_font "Trebuchet MS" || warn "Trebuchet MS is not installed: titles and the 
 # Let a running shell see the new plugin.
 omarchy-shell shell reloadPlugins >/dev/null 2>&1 || true
 
+# Already on the theme: set it again, so the copy Omarchy generates from it
+# (which Hyprland and the apps read) picks up the new files.
+in_use=$(omarchy-theme-current 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr ' ' '-' || true)
+[[ $in_use == "$THEME_NAME" ]] && APPLY=1
+
 # ------------------------------------------------------------------ apply
 if [[ $APPLY == 1 ]]; then
   say "Switching to the Luna XP theme"
@@ -191,6 +228,7 @@ Luna XP is installed.
   Run box ............. Super + R
   Settings ............ $CONFIG_DIR/config
   Start menu pins ..... $CONFIG_DIR/start-menu.json (optional, see README)
+  Explorer ............ Super + E, Super + Shift + F, or My Computer
   Remove it ........... $SRC/uninstall.sh
 EOF
 

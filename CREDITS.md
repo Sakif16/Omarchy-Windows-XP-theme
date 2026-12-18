@@ -29,8 +29,12 @@ repository (`.gitignore` excludes them).
 - **Start button emblem** (`resources/svg/omarchy-mark.svg`, `start-logo.png`):
   the Omarchy mark, from Omarchy (MIT, https://github.com/basecamp/omarchy).
   Put your own `start-logo.png` in `plugin/lunaxp.taskbar/assets/` to change it.
-- **Dialog and footer buttons, All Programs arrow, menu arrows**
-  (`resources/svg/`): drawn for this project, MIT.
+- **Dialog and footer buttons, All Programs arrow, menu arrows, and the
+  Explorer's Back / Forward / Go / Views buttons, task-pane chevrons, check
+  marks and combo arrows** (`resources/svg/`): drawn for this project, MIT.
+- **The Explorer's icons** (`explorer/assets/`): Tango icons (public domain),
+  copied and combined (Up One Level, My Videos, the Explorer icon) by
+  `tools/build-assets.sh`.
 
 ## Fonts (downloaded at install time, not in this repository)
 

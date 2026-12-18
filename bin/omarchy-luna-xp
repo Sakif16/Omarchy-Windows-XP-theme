@@ -2,7 +2,8 @@
 # omarchy-luna-xp: turn the Luna XP desktop on or off.
 #
 #   omarchy-luna-xp enable    use the Luna taskbar, floating windows with
-#                             titlebars, and the apps' own icons
+#                             titlebars, the apps' own icons, and the XP
+#                             Explorer as the file manager
 #   omarchy-luna-xp disable   put back what was in use before 'enable'
 #   omarchy-luna-xp sync      enable if the Luna XP theme is in use,
 #                             disable otherwise
@@ -23,6 +24,9 @@ PLUGIN_ID="lunaxp.taskbar"
 TASKBAR=1
 FLOATING=1
 ICONS=original
+EXPLORER=1
+EXPLORER_DESKTOP=lunaxp-explorer.desktop
+FILE_MANAGER_SAVED="$STATE_DIR/previous-file-manager"
 if [[ -f $CONFIG ]]; then
   while IFS='=' read -r key value; do
     key=${key//[[:space:]]/}
@@ -33,9 +37,35 @@ if [[ -f $CONFIG ]]; then
       TASKBAR) TASKBAR=$value ;;
       FLOATING) FLOATING=$value ;;
       ICONS) ICONS=$value ;;
+      EXPLORER) EXPLORER=$value ;;
     esac
   done <"$CONFIG"
 fi
+
+file_manager() {
+  xdg-mime query default inode/directory 2>/dev/null
+}
+
+# Makes the XP Explorer open folders, remembering the file manager before it.
+use_explorer() {
+  [[ -f $HOME/.local/share/applications/$EXPLORER_DESKTOP ]] || return 0
+  local current
+  current=$(file_manager)
+  [[ $current == "$EXPLORER_DESKTOP" ]] && return 0
+  printf '%s\n' "$current" >"$FILE_MANAGER_SAVED"
+  xdg-mime default "$EXPLORER_DESKTOP" inode/directory
+}
+
+# Puts back the file manager from before, if the Explorer is still the default.
+restore_file_manager() {
+  if [[ $(file_manager) == "$EXPLORER_DESKTOP" ]]; then
+    local previous=""
+    [[ -f $FILE_MANAGER_SAVED ]] && previous=$(<"$FILE_MANAGER_SAVED")
+    [[ -z $previous || $previous == "$EXPLORER_DESKTOP" ]] && previous=folio.desktop
+    xdg-mime default "$previous" inode/directory
+  fi
+  rm -f "$FILE_MANAGER_SAVED"
+}
 
 current_bar() {
   jq -r '.bar.id // "omarchy.bar"' "$HOME/.config/omarchy/shell.json" 2>/dev/null || echo omarchy.bar
@@ -69,6 +99,8 @@ enable() {
   if [[ -n $ICONS && $ICONS != keep && $(omarchy-icons-current --id 2>/dev/null) != "$ICONS" ]]; then
     omarchy-icons-set "$ICONS" >/dev/null
   fi
+
+  if [[ $EXPLORER == 1 ]]; then use_explorer; else restore_file_manager; fi
 }
 
 disable() {
@@ -98,6 +130,7 @@ disable() {
     omarchy-icons-set "$ICON_SET" >/dev/null
   fi
 
+  restore_file_manager
   rm -f "$ENABLED" "$PREVIOUS"
 }
 
