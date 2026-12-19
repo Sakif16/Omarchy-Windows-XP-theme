@@ -1,0 +1,16 @@
+[Unit]
+Description=Luna XP: play the Windows XP shutdown sound when the session ends
+# Stopped (and so played) before the audio stack goes away.
+After=pipewire.service pipewire-pulse.service wireplumber.service
+Wants=pipewire.service wireplumber.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true
+ExecStop=%h/.local/bin/omarchy-luna-xp-shutdown-sound
+# A stuck player must never hold up a shutdown.
+TimeoutStopSec=8
+
+[Install]
+WantedBy=default.target

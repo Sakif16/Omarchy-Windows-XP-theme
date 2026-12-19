@@ -26,6 +26,8 @@ font: Trebuchet MS         # Microsoft core fonts for the web (AUR: ttf-ms-fonts
 pacman: zenity             # makes the Run box's Browse... button and the Explorer's Copy To / Move To Folder work
 pacman: udisks2            # udisksctl: mounting and ejecting drives from My Computer
 pacman: wl-clipboard       # wl-copy / wl-paste: copy and paste files between the Explorer and other apps
+pacman: python              # converts the XP cursors you add in cursors/ (tools/xp-cursors.py)
+pacman: pipewire           # pw-play: plays the shutdown sound you add in sounds/
 pacman: system-config-printer  # "Printers and Faxes" opens it; otherwise the CUPS web page
 
 # --- Only for rebuilding the icons (tools/build-assets.sh) ---------------

@@ -3,7 +3,7 @@
 #
 #   omarchy-luna-xp enable    use the Luna taskbar, floating windows with
 #                             titlebars, the apps' own icons, and the XP
-#                             Explorer as the file manager
+#                             Explorer as the file manager, the XP cursors
 #   omarchy-luna-xp disable   put back what was in use before 'enable'
 #   omarchy-luna-xp sync      enable if the Luna XP theme is in use,
 #                             disable otherwise
@@ -25,6 +25,10 @@ TASKBAR=1
 FLOATING=1
 ICONS=original
 EXPLORER=1
+CURSOR=1
+CURSOR_THEME=WindowsXP
+CURSOR_SIZE=32
+CURSOR_ENV="$HOME/.config/uwsm/env.d/30-luna-xp-cursor"
 EXPLORER_DESKTOP=lunaxp-explorer.desktop
 FILE_MANAGER_SAVED="$STATE_DIR/previous-file-manager"
 if [[ -f $CONFIG ]]; then
@@ -38,6 +42,7 @@ if [[ -f $CONFIG ]]; then
       FLOATING) FLOATING=$value ;;
       ICONS) ICONS=$value ;;
       EXPLORER) EXPLORER=$value ;;
+      CURSOR) CURSOR=$value ;;
     esac
   done <"$CONFIG"
 fi
@@ -67,6 +72,32 @@ restore_file_manager() {
   rm -f "$FILE_MANAGER_SAVED"
 }
 
+cursor_installed() {
+  [[ -f $HOME/.local/share/icons/$CURSOR_THEME/cursors/left_ptr ]]
+}
+
+set_cursor() { # theme size
+  gsettings set org.gnome.desktop.interface cursor-theme "$1" 2>/dev/null
+  gsettings set org.gnome.desktop.interface cursor-size "$2" 2>/dev/null
+  hyprctl setcursor "$1" "$2" >/dev/null 2>&1
+}
+
+# The XP cursors: now (Hyprland, GTK) and for the next login (every app).
+use_xp_cursor() {
+  cursor_installed || return 0
+  mkdir -p "$(dirname "$CURSOR_ENV")"
+  printf 'export XCURSOR_THEME=%s\nexport XCURSOR_SIZE=%s\n' "$CURSOR_THEME" "$CURSOR_SIZE" >"$CURSOR_ENV"
+  set_cursor "$CURSOR_THEME" "$CURSOR_SIZE"
+}
+
+restore_cursor() { # theme size, from before 'enable'
+  [[ -f $CURSOR_ENV ]] || [[ $(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null) == "'$CURSOR_THEME'" ]] || return 0
+  rm -f "$CURSOR_ENV"
+  local theme=${1:-Adwaita} size=${2:-24}
+  [[ $theme == "$CURSOR_THEME" ]] && theme=Adwaita size=24
+  set_cursor "$theme" "$size"
+}
+
 current_bar() {
   jq -r '.bar.id // "omarchy.bar"' "$HOME/.config/omarchy/shell.json" 2>/dev/null || echo omarchy.bar
 }
@@ -80,6 +111,8 @@ enable() {
       printf 'BAR=%s\n' "$(current_bar)"
       printf 'LAYOUT=%s\n' "$(omarchy-hyprland-workspace-layout-default 2>/dev/null || echo dwindle)"
       printf 'ICON_SET=%s\n' "$(omarchy-icons-current --id 2>/dev/null || echo papercraft)"
+      printf 'CURSOR_THEME=%s\n' "$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null | tr -d "'")"
+      printf 'CURSOR_SIZE=%s\n' "$(gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null)"
     } >"$PREVIOUS"
   fi
   touch "$ENABLED"
@@ -101,18 +134,26 @@ enable() {
   fi
 
   if [[ $EXPLORER == 1 ]]; then use_explorer; else restore_file_manager; fi
+
+  if [[ $CURSOR == 1 ]]; then
+    use_xp_cursor
+  else
+    restore_cursor "$(sed -n 's/^CURSOR_THEME=//p' "$PREVIOUS" 2>/dev/null)" "$(sed -n 's/^CURSOR_SIZE=//p' "$PREVIOUS" 2>/dev/null)"
+  fi
 }
 
 disable() {
   [[ -f $ENABLED ]] || return 0
 
-  local BAR=omarchy.bar LAYOUT="" ICON_SET=""
+  local BAR=omarchy.bar LAYOUT="" ICON_SET="" PREV_CURSOR="" PREV_CURSOR_SIZE=""
   if [[ -f $PREVIOUS ]]; then
     while IFS='=' read -r key value; do
       case $key in
         BAR) BAR=$value ;;
         LAYOUT) LAYOUT=$value ;;
         ICON_SET) ICON_SET=$value ;;
+        CURSOR_THEME) PREV_CURSOR=$value ;;
+        CURSOR_SIZE) PREV_CURSOR_SIZE=$value ;;
       esac
     done <"$PREVIOUS"
   fi
@@ -131,6 +172,7 @@ disable() {
   fi
 
   restore_file_manager
+  restore_cursor "$PREV_CURSOR" "$PREV_CURSOR_SIZE"
   rm -f "$ENABLED" "$PREVIOUS"
 }
 

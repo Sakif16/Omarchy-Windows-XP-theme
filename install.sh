@@ -24,6 +24,10 @@ EXPLORER_DIR="$HOME/.local/share/omarchy-luna-xp/explorer"
 EXPLORER_BIN="$HOME/.local/bin/omarchy-luna-xp-explorer"
 EXPLORER_DESKTOP="$HOME/.local/share/applications/lunaxp-explorer.desktop"
 EXPLORER_ICON="$HOME/.local/share/icons/hicolor/128x128/apps/lunaxp-explorer.png"
+SOUND_DIR="$HOME/.local/share/sounds/luna-xp"
+SOUND_BIN="$HOME/.local/bin/omarchy-luna-xp-shutdown-sound"
+SOUND_SERVICE="$HOME/.config/systemd/user/lunaxp-shutdown-sound.service"
+CURSOR_DIR="$HOME/.local/share/icons/WindowsXP"
 
 APPLY=1
 FONTS=user
@@ -124,6 +128,51 @@ say "Installing the omarchy-luna-xp helper and the theme-set hook"
 install -Dm755 "$SRC/bin/omarchy-luna-xp" "$HELPER"
 install -Dm755 "$SRC/hooks/50-luna-xp" "$HOOK"
 
+# ------------------------------------------------------ sounds and cursors
+# Your own copies of Microsoft's files, from sounds/ and cursors/ (kept out of
+# git, see the README in each). Without them the theme installs without.
+shopt -s nullglob nocaseglob
+sounds=()
+for sound in "$SRC"/sounds/shutdown.*; do
+  ext=${sound##*.}
+  [[ ${ext,,} =~ ^(wav|ogg|oga|flac|mp3)$ ]] && sounds+=("$sound")
+done
+cursor_src=("$SRC"/cursors/*.zip)
+cursor_files=("$SRC"/cursors/*.cur)
+shopt -u nullglob nocaseglob
+((${#cursor_src[@]} == 0 && ${#cursor_files[@]} > 0)) && cursor_src=("$SRC/cursors")
+
+if ((${#sounds[@]} > 0)); then
+  if command -v pw-play >/dev/null && command -v systemctl >/dev/null; then
+    say "Installing the shutdown sound"
+    rm -rf "$SOUND_DIR"
+    mkdir -p "$SOUND_DIR"
+    ext=${sounds[0]##*.}
+    cp "${sounds[0]}" "$SOUND_DIR/shutdown.${ext,,}"
+    install -Dm755 "$SRC/bin/omarchy-luna-xp-shutdown-sound" "$SOUND_BIN"
+    install -Dm644 "$SRC/systemd/lunaxp-shutdown-sound.service" "$SOUND_SERVICE"
+    systemctl --user daemon-reload
+    systemctl --user enable --now lunaxp-shutdown-sound.service >/dev/null 2>&1 ||
+      warn "Could not start lunaxp-shutdown-sound.service: the shutdown sound won't play."
+  else
+    warn "pw-play (pipewire) or systemctl is missing: skipping the shutdown sound."
+  fi
+else
+  say "No shutdown sound in sounds/: skipping it (see sounds/README.md)"
+fi
+
+if ((${#cursor_src[@]} > 0)); then
+  if command -v python3 >/dev/null; then
+    say "Building the XP cursors from ${cursor_src[0]#"$SRC"/}"
+    python3 -I "$SRC/tools/xp-cursors.py" "${cursor_src[0]}" "$CURSOR_DIR" >/dev/null ||
+      warn "The cursors could not be converted: keeping your cursor."
+  else
+    warn "python3 is missing: skipping the XP cursors."
+  fi
+else
+  say "No cursors in cursors/: keeping your cursor (see cursors/README.md)"
+fi
+
 # ----------------------------------------------------------------- config
 if [[ ! -f $CONFIG_DIR/config ]]; then
   mkdir -p "$CONFIG_DIR"
@@ -145,14 +194,32 @@ KEYBINDS=1
 # Open folders, Super + E and Super + Shift + F in the XP Explorer (1),
 # or keep your own file manager (0).
 EXPLORER=1
+# Use the XP cursors from cursors/ (1), or keep your own cursor (0).
+CURSOR=1
+# Play the XP shutdown sound from sounds/ on shut down and log off (1 or 0).
+SOUNDS=1
 EOF
-elif ! grep -q '^EXPLORER=' "$CONFIG_DIR/config"; then
-  # An older install's settings: add the Explorer's, on.
-  cat >>"$CONFIG_DIR/config" <<'EOF'
+else
+  # An older install's settings: add the newer keys, on.
+  if ! grep -q '^EXPLORER=' "$CONFIG_DIR/config"; then
+    cat >>"$CONFIG_DIR/config" <<'EOF'
 # Open folders, Super + E and Super + Shift + F in the XP Explorer (1),
 # or keep your own file manager (0).
 EXPLORER=1
 EOF
+  fi
+  if ! grep -q '^CURSOR=' "$CONFIG_DIR/config"; then
+    cat >>"$CONFIG_DIR/config" <<'EOF'
+# Use the XP cursors from cursors/ (1), or keep your own cursor (0).
+CURSOR=1
+EOF
+  fi
+  if ! grep -q '^SOUNDS=' "$CONFIG_DIR/config"; then
+    cat >>"$CONFIG_DIR/config" <<'EOF'
+# Play the XP shutdown sound from sounds/ on shut down and log off (1 or 0).
+SOUNDS=1
+EOF
+  fi
 fi
 
 # ------------------------------------------------------------------ fonts
@@ -231,6 +298,8 @@ Luna XP is installed.
   Explorer ............ Super + E, Super + Shift + F, or My Computer
   Remove it ........... $SRC/uninstall.sh
 EOF
+[[ -d $CURSOR_DIR ]] && echo "  Cursors ............. Windows XP (open apps switch after you log out)"
+[[ -f $SOUND_SERVICE ]] && echo "  Shutdown sound ...... plays on shut down, restart and log off"
 
 if [[ $FONTS_ADDED == 1 ]]; then
   echo

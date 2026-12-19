@@ -2,7 +2,9 @@
 
 Everything in this repository is either made for it (MIT, see `LICENSE`) or
 used under the license named below. Nothing here is taken from Windows XP:
-no Microsoft icons, wallpapers, logos, sounds or fonts are in this repository.
+no Microsoft icons, wallpapers, logos, sounds, cursors or fonts are in this
+repository. The XP cursors and shutdown sound are optional, and you supply
+your own copies in `cursors/` and `sounds/` (kept out of git).
 
 ## Wallpapers (`resources/wallpapers/`)
 
@@ -35,6 +37,16 @@ repository (`.gitignore` excludes them).
 - **The Explorer's icons** (`explorer/assets/`): Tango icons (public domain),
   copied and combined (Up One Level, My Videos, the Explorer icon) by
   `tools/build-assets.sh`.
+
+## Cursors and sounds (your own, not in this repository)
+
+- **XP cursors**: the "Windows XP Classic Complete Edition" set by Cursor
+  Mania on rw-designer.com
+  (http://www.rw-designer.com/cursor-set/windows-xp-complete-edition),
+  licensed for personal, noncommercial use only. You download it yourself.
+  `tools/xp-cursors.py` (MIT) converts it on your machine and copies its
+  license note into the cursor theme.
+- **XP shutdown sound**: Microsoft's. Use your own copy.
 
 ## Fonts (downloaded at install time, not in this repository)
 

@@ -44,6 +44,10 @@ test -f /usr/lib/omarchy-hyprland-titlebars/titlebars.so && echo titlebars-ok
   original XP "Bliss" photo, copy it to `backgrounds/1-bliss.jpg` before
   installing. Never download it for them or commit it: it is Microsoft's
   copyright.
+- Cursors and shutdown sound: same rule. If the user has the XP cursor zip
+  or the shutdown sound, copy them to `cursors/` and `sounds/shutdown.mp3`
+  before installing (see the README in each folder). Never download them
+  for the user or commit them. Without them the install skips both.
 
 Success ends with the line `Luna XP is installed.`
 
@@ -62,6 +66,9 @@ hyprctl configerrors                                    # prints nothing
 fc-list : family | grep -xE 'Tahoma|Trebuchet MS'       # both names
 omarchy plugin validate ~/.config/omarchy/plugins/lunaxp.taskbar
 xdg-mime query default inode/directory                  # lunaxp-explorer.desktop
+# only if cursors/ and sounds/ had files:
+gsettings get org.gnome.desktop.interface cursor-theme  # 'WindowsXP'
+systemctl --user is-active lunaxp-shutdown-sound        # active
 ```
 
 To check the Explorer:
@@ -94,6 +101,8 @@ After editing it, apply with `omarchy theme set "Luna Xp"`.
 | `STRICT_LOOK` | `1` / `0` | `1` | Force the 3 px frame, square corners, opacity 1, no blur |
 | `KEYBINDS` | `1` / `0` | `1` | `Ctrl + Esc` Start menu, `Super + R` Run |
 | `EXPLORER` | `1` / `0` | `1` | XP Explorer as the folder handler and on Omarchy's file manager keys; `0` puts the previous file manager back |
+| `CURSOR` | `1` / `0` | `1` | XP cursors (built from `cursors/`); `0` puts the previous cursor back |
+| `SOUNDS` | `1` / `0` | `1` | XP shutdown sound (from `sounds/`) on shut down, restart and log off |
 
 Start menu contents: `~/.config/omarchy/luna-xp/start-menu.json`, read live
 with no reload needed:
@@ -115,7 +124,7 @@ Write valid JSON: if it doesn't parse, the menu falls back to the defaults.
 ## 4. Switching themes and uninstalling
 
 - Switching to another theme restores the user's previous bar, window
-  layout, icon set and file manager automatically (through the hook
+  layout, icon set, file manager and cursor automatically (through the hook
   `~/.config/omarchy/hooks/theme-set.d/50-luna-xp`). Nothing to do by hand.
 - To remove everything:
 
@@ -125,7 +134,8 @@ Write valid JSON: if it doesn't parse, the menu falls back to the defaults.
   ```
 
   It switches back to the theme used before the install (or Tokyo Night),
-  then removes the theme, plugin, Explorer, helpers, hook, fonts and state.
+  then removes the theme, plugin, Explorer, helpers, hook, fonts, cursors,
+  shutdown sound and state.
 
 ## 5. Troubleshooting
 
@@ -140,6 +150,8 @@ Write valid JSON: if it doesn't parse, the menu falls back to the defaults.
 | Folders still open in Files (Folio) | `xdg-mime query default inode/directory` should print `lunaxp-explorer.desktop`; check `EXPLORER=1`, then `omarchy theme set "Luna Xp"` |
 | `Super + E` still opens Files | The key must be bound to Omarchy's launcher (`{ omarchy = "files" }`) in `~/.config/hypr/bindings.lua`; the theme redirects that launcher. After installing, the theme must be set again (install.sh does it) |
 | Explorer doesn't open, or shows errors | `qs log -p ~/.local/share/omarchy-luna-xp/explorer`; run `qs -p ~/.local/share/omarchy-luna-xp/explorer` in a terminal to see QML errors |
+| Old cursor still shows | Only in apps opened before the install: log out and back in. Everywhere: check `CURSOR=1` and that `~/.local/share/icons/WindowsXP/cursors/left_ptr` exists, then `omarchy theme set "Luna Xp"` |
+| No shutdown sound | `systemctl --user is-active lunaxp-shutdown-sound` should print `active`; test it with `omarchy-luna-xp-shutdown-sound` (silent unless the theme is on and `SOUNDS=1`) |
 | `Ctrl + Esc` / `Super + R` do nothing | `KEYBINDS=1`, then `omarchy theme set "Luna Xp"`. Another binding of the user's may take the key: `hyprctl binds -j \| jq '.[] \| select(.key=="ESCAPE")'` |
 
 ## Files this installs
@@ -156,11 +168,17 @@ Write valid JSON: if it doesn't parse, the menu falls back to the defaults.
 | `~/.local/share/icons/hicolor/128x128/apps/lunaxp-explorer.png` | its icon |
 | `~/.config/omarchy/luna-xp/config` | settings |
 | `~/.local/share/fonts/luna-xp/` | Tahoma, Trebuchet MS |
+| `~/.local/share/icons/WindowsXP/` | the XP cursors (only if `cursors/` had them) |
+| `~/.local/share/sounds/luna-xp/` | the shutdown sound (only if `sounds/` had it) |
+| `~/.local/bin/omarchy-luna-xp-shutdown-sound` | plays it |
+| `~/.config/systemd/user/lunaxp-shutdown-sound.service` | runs it when the session ends |
+| `~/.config/uwsm/env.d/30-luna-xp-cursor` | sets the cursor for every app at login, while the theme is on |
 | `~/.local/state/lunaxp/` | saved previous settings, usage counts, Run history, Explorer settings |
 
 It also changes, and restores on switch or uninstall: `bar.id` in
 `~/.config/omarchy/shell.json`, the default workspace layout, the icon
-set, and the default handler for folders (`inode/directory`).
+set, the default handler for folders (`inode/directory`), and the cursor
+theme and size (GNOME `cursor-theme` / `cursor-size`).
 
 ## Rules for agents
 

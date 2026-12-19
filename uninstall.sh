@@ -17,6 +17,10 @@ EXPLORER_DIR="$HOME/.local/share/omarchy-luna-xp"
 EXPLORER_BIN="$HOME/.local/bin/omarchy-luna-xp-explorer"
 EXPLORER_DESKTOP="$HOME/.local/share/applications/lunaxp-explorer.desktop"
 EXPLORER_ICON="$HOME/.local/share/icons/hicolor/128x128/apps/lunaxp-explorer.png"
+SOUND_DIR="$HOME/.local/share/sounds/luna-xp"
+SOUND_BIN="$HOME/.local/bin/omarchy-luna-xp-shutdown-sound"
+SOUND_SERVICE="$HOME/.config/systemd/user/lunaxp-shutdown-sound.service"
+CURSOR_DIR="$HOME/.local/share/icons/WindowsXP"
 
 PURGE=0
 [[ ${1:-} == "--purge" ]] && PURGE=1
@@ -36,7 +40,14 @@ if [[ $current == "$THEME_NAME" ]]; then
   omarchy-theme-set "$previous" || true
 fi
 
-say "Removing the theme, plugin, Explorer, hook and helper"
+say "Removing the theme, plugin, Explorer, sound, cursors, hook and helper"
+# 'disable' above already put the cursor back and silenced the sound, so
+# stopping the service here plays nothing.
+if [[ -f $SOUND_SERVICE ]]; then
+  systemctl --user disable --now lunaxp-shutdown-sound.service >/dev/null 2>&1 || true
+  rm -f "$SOUND_SERVICE"
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+fi
 qs kill -p "$EXPLORER_DIR/explorer" >/dev/null 2>&1 || true
 # The Explorer stays the folder handler only while its desktop file exists.
 if [[ $(xdg-mime query default inode/directory 2>/dev/null) == lunaxp-explorer.desktop ]]; then
@@ -44,8 +55,8 @@ if [[ $(xdg-mime query default inode/directory 2>/dev/null) == lunaxp-explorer.d
   [[ -z $previous || $previous == lunaxp-explorer.desktop ]] && previous=folio.desktop
   xdg-mime default "$previous" inode/directory || true
 fi
-rm -rf "$THEME_DIR" "$PLUGIN_DIR" "$EXPLORER_DIR"
-rm -f "$HOOK" "$HELPER" "$EXPLORER_BIN" "$EXPLORER_DESKTOP" "$EXPLORER_ICON"
+rm -rf "$THEME_DIR" "$PLUGIN_DIR" "$EXPLORER_DIR" "$SOUND_DIR" "$CURSOR_DIR"
+rm -f "$HOOK" "$HELPER" "$EXPLORER_BIN" "$EXPLORER_DESKTOP" "$EXPLORER_ICON" "$SOUND_BIN"
 command -v update-desktop-database >/dev/null && update-desktop-database "$(dirname "$EXPLORER_DESKTOP")" >/dev/null 2>&1 || true
 omarchy-shell shell reloadPlugins >/dev/null 2>&1 || true
 

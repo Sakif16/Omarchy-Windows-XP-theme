@@ -1,0 +1,12 @@
+#!/bin/bash
+# Plays the XP shutdown sound. Run by lunaxp-shutdown-sound.service when the
+# session ends (shut down, restart, log off). Silent unless the Luna XP theme
+# is on and SOUNDS=1 in ~/.config/omarchy/luna-xp/config.
+
+[[ -f $HOME/.local/state/lunaxp/enabled ]] || exit 0
+grep -qE '^[[:space:]]*SOUNDS[[:space:]]*=[[:space:]]*"?0' "$HOME/.config/omarchy/luna-xp/config" 2>/dev/null && exit 0
+
+for sound in "$HOME"/.local/share/sounds/luna-xp/shutdown.*; do
+  [[ -f $sound ]] && exec pw-play "$sound"
+done
+exit 0

@@ -27,6 +27,7 @@ Tahoma everywhere, and a light XP palette for the shell and your apps.
 | **Fonts** | Tahoma for the interface, Trebuchet MS for titles and the Start button. Both are downloaded at install time (see below). |
 | **Colors** | A light XP palette (white, #ECE9D8 beige, #316AC5 selection blue) for Omarchy's menus, launcher, notifications, lock screen and every themed app. Terminals get the classic black console with its 16 colors. |
 | **Wallpapers** | Your own XP wallpaper, if you put it in `backgrounds/` (see below). Otherwise three Creative Commons photos of green hills under blue skies. |
+| **Cursors and sound** | XP's own mouse pointers, and the XP shutdown sound when you shut down, restart or log off. Both come from copies you supply in `cursors/` and `sounds/` (see below). Without them the theme keeps your cursor and stays silent. |
 | **Shortcuts** | `Ctrl + Esc` opens the Start menu, `Super + R` the Run box. Omarchy's own shortcuts keep working. |
 
 ## Install
@@ -73,6 +74,25 @@ wallpapers, and `.gitignore` keeps them out of your commits, so they stay
 on your machine. Then switch to it with `Super + Ctrl + Space` or
 `omarchy theme bg set ~/.config/omarchy/themes/luna-xp/backgrounds/1-bliss.jpg`.
 
+### Adding the XP cursors and shutdown sound
+
+These are Microsoft's too, so you supply your own copies, as with the
+wallpaper:
+
+- **Cursors:** download the "Windows XP Classic Complete Edition" set from
+  [rw-designer.com](http://www.rw-designer.com/cursor-set/windows-xp-complete-edition)
+  and put the zip (or its `.cur` files) in `cursors/`. The installer turns
+  them into a Linux cursor theme called `WindowsXP`, with a double-size
+  copy for scaled screens.
+- **Shutdown sound:** save it as `sounds/shutdown.mp3` (`.wav`, `.ogg` or
+  `.flac` work too). It plays when you shut down, restart or log off while
+  Luna XP is the theme. It plays for 8 seconds at most, so it can't hold
+  up a shutdown.
+
+Then run `./install.sh` again. `.gitignore` keeps both folders' files out
+of your commits. To hear the sound without shutting down, run
+`omarchy-luna-xp-shutdown-sound`.
+
 > **Install it with `install.sh`, not `omarchy theme install`.**
 > Omarchy deliberately drops a cloned theme's `hyprland.lua` and terminal
 > configs, and doesn't install bar plugins, so a theme installed that way
@@ -81,9 +101,9 @@ on your machine. Then switch to it with `Super + Ctrl + Space` or
 ## Switching themes
 
 Choosing any other theme (`Super + Ctrl + Shift + Space`, or
-`omarchy theme set <name>`) puts back the bar, window layout and icon set
-you had before. Choosing Luna XP again brings the taskbar and floating
-windows back. A hook does this automatically.
+`omarchy theme set <name>`) puts back the bar, window layout, icon set and
+cursor you had before, and the shutdown sound stops playing. Choosing Luna XP
+again brings the taskbar, floating windows and XP cursors back. A hook does this automatically.
 
 ## Uninstall
 
@@ -93,7 +113,8 @@ windows back. A hook does this automatically.
 ```
 
 This puts back your previous theme, bar, window layout and icon set, then
-removes the theme, plugin, hook, helper, fonts and state files.
+removes the theme, plugin, hook, helper, fonts, cursors, shutdown
+sound and state files.
 
 ## Settings
 
@@ -108,6 +129,8 @@ is set: `omarchy theme set "Luna Xp"`):
 | `STRICT_LOOK` | `1` | Force XP window chrome: 3 px frame, square corners, opaque windows, no blur, no dimming. `0` keeps your own look'n'feel settings. |
 | `KEYBINDS` | `1` | `Ctrl + Esc` for the Start menu and `Super + R` for Run. |
 | `EXPLORER` | `1` | Make the XP Explorer the file manager: folders open in it, and so do Omarchy's file manager shortcuts. Your previous file manager comes back when you switch themes, uninstall, or set `0`. |
+| `CURSOR` | `1` | Use the XP cursors (if you added them in `cursors/`). `0` puts your previous cursor back. Apps that are already open switch after you log out and back in. |
+| `SOUNDS` | `1` | Play the XP shutdown sound (if you added it in `sounds/`). `0` turns it off. |
 
 ### The Explorer
 
@@ -184,8 +207,9 @@ omarchy-luna-xp enable | disable       # the taskbar + floating windows, by hand
 The goal is to be as close as Omarchy allows. These are the limits:
 
 - **No Microsoft artwork.** No Windows flag, no Bliss photo, no XP icon set,
-  no XP sounds. They're copyrighted and trademarked, and this repository is
-  meant to be shared. The Start button has the Omarchy mark, the icons are
+  no XP sounds or cursors in the repository. They're copyrighted and
+  trademarked, and this repository is meant to be shared. You can add your
+  own copies of the wallpaper, cursors and shutdown sound (see Install). The Start button has the Omarchy mark, the icons are
   Tango (from the same era and similar in style), and the wallpapers are
   CC-licensed photos.
 - **The inside of apps keeps its own style.** Brave, Files, LibreOffice and
@@ -221,6 +245,7 @@ hyprland.lua                   XP window frame, titlebars, shortcuts
 kitty.conf, alacritty.toml,
 ghostty.conf, foot.ini         black console with the 16 classic colors
 backgrounds/                   your own wallpapers (kept out of git)
+cursors/, sounds/              your own XP cursors and shutdown sound (kept out of git)
 preview.png                    screenshot of the desktop
 screenshots/                   screenshots of the Explorer
 plugin/lunaxp.taskbar/         the taskbar, Start menu and dialogs (Quickshell QML)
@@ -232,7 +257,10 @@ resources/                     icon sources (Tango SVGs, our own SVGs) and
                                the bundled wallpapers (resources/wallpapers/)
 bin/omarchy-luna-xp            turns the taskbar and floating windows on and off
 hooks/50-luna-xp               runs it when the theme changes
+bin/omarchy-luna-xp-shutdown-sound,
+systemd/lunaxp-shutdown-sound.service   play the shutdown sound when the session ends
 tools/build-assets.sh          rebuilds the plugin's and Explorer's assets from resources/
+tools/xp-cursors.py            converts Windows .cur files into a Linux cursor theme
 install.sh, uninstall.sh
 requirements.txt               what it needs
 AGENTS.md                      step-by-step instructions for AI agents

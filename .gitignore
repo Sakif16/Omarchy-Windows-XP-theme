@@ -30,3 +30,10 @@ Thumbs.db
 *.tmp
 *.log
 /tmp/
+
+# Sounds and cursors: your own copies of Microsoft's (see sounds/README.md
+# and cursors/README.md). Never commit them.
+/sounds/*
+!/sounds/README.md
+/cursors/*
+!/cursors/README.md
